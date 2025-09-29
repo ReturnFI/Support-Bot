@@ -57,13 +57,13 @@ const ALL_TEXTS = {
       probingUserMessage: "🤖 Support bot connection check.",
       adminWelcome: "🤖 Welcome, Admin!\nThis bot is now active and ready to assist users.",
       adminHelpGuide: "Admin Commands Guide:\n" +
-                      "`/reply <user_id> <message>` - Reply to a user.\n" +
-                      "`/block <user_id>` - Block a user.\n" +
-                      "`/unblock <user_id>` - Unblock a user.\n" +
-                      "`/broadcast <message>` - Send a message to all active users.\n" +
-                      "`/check` - Check for users who blocked/removed the bot and clean them up.\n" +
+                      "/reply <user_id> <message> - Reply to a user.\n" +
+                      "/block <user_id> - Block a user.\n" +
+                      "/unblock <user_id> - Unblock a user.\n" +
+                      "/broadcast <message> - Send a message to all active users.\n" +
+                      "/check - Check for users who blocked/removed the bot and clean them up.\n" +
                       "You can also reply directly to a forwarded user message to send them text, photos, or documents.\n" +
-                      "Replying with `/block` or `/unblock` to a forwarded message also works for that specific user."
+                      "Replying with /block or /unblock to a forwarded message also works for that specific user."
     },
     userMessages: {
       welcome: "Welcome! Send your message or photo to support.",
@@ -140,13 +140,13 @@ const ALL_TEXTS = {
       probingUserMessage: "🤖 بررسی اتصال ربات پشتیبانی.",
       adminWelcome: "🤖 خوش آمدید ادمین!\nاین ربات اکنون فعال و آماده کمک به کاربران است.",
       adminHelpGuide: "راهنمای دستورات ادمین:\n" +
-                      "`/reply <شناسه_کاربر> <پیام>` - پاسخ به کاربر.\n" +
-                      "`/block <شناسه_کاربر>` - مسدود کردن کاربر.\n" +
-                      "`/unblock <شناسه_کاربر>` - رفع انسداد کاربر.\n" +
-                      "`/broadcast <پیام>` - ارسال پیام به تمام کاربران فعال.\n" +
-                      "`/check` - بررسی کاربرانی که ربات را مسدود/حذف کرده‌اند و پاکسازی آن‌ها.\n" +
+                      "/reply <شناسه_کاربر> <پیام> - پاسخ به کاربر.\n" +
+                      "/block <شناسه_کاربر> - مسدود کردن کاربر.\n" +
+                      "/unblock <شناسه_کاربر> - رفع انسداد کاربر.\n" +
+                      "/broadcast <پیام> - ارسال پیام به تمام کاربران فعال.\n" +
+                      "/check - بررسی کاربرانی که ربات را مسدود/حذف کرده‌اند و پاکسازی آن‌ها.\n" +
                       "همچنین می‌توانید مستقیماً به پیام ارسال شده توسط کاربر پاسخ دهید تا برایشان متن، عکس یا فایل ارسال کنید.\n" +
-                      "پاسخ با `/block` یا `/unblock` به پیام ارسال شده توسط کاربر نیز برای آن کاربر خاص کار می‌کند."
+                      "پاسخ با /block یا /unblock به پیام ارسال شده توسط کاربر نیز برای آن کاربر خاص کار می‌کند."
     },
     userMessages: {
       welcome: "خوش آمدید! پیام یا عکس خود را برای پشتیبانی ارسال کنید.",
@@ -486,8 +486,7 @@ async function sendMessage(apiUrl, chatId, text, TEXTS) {
          return;
     }
 
-    const payload = { chat_id: chatId, text: text, parse_mode: "Markdown" };
-    // console.log(`Sending message to ${chatId}: "${text.substring(0, 50)}..."`);
+    const payload = { chat_id: chatId, text: text };
     const response = await fetch(`${apiUrl}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -502,7 +501,6 @@ async function sendMessage(apiUrl, chatId, text, TEXTS) {
         }
         throw new Error(`${TEXTS.errors.telegramApiRequestFailedPrefix}${response.status} - ${errorBody}`);
     }
-    // console.log(`Successfully sent message to ${chatId}`);
 }
 async function sendPhotoWithCaption(apiUrl, chatId, photoFileId, caption, TEXTS) {
    if (!chatId || !photoFileId) {
@@ -616,13 +614,10 @@ async function handleBroadcast(apiUrl, kv, adminId, messageText, userInteractedP
 
             await sendMessage(apiUrl, userId, broadcastMessageContent, TEXTS);
             successCount++;
-            // console.log(`Broadcast: Successfully sent message to user ${userId}`);
         } catch (error) {
             if (error.message && error.message.startsWith('USER_UNREACHABLE')) {
                 unreachableDuringBroadcastCount++;
                 console.warn(`Broadcast: User ${userId} is unreachable (blocked bot): ${error.message}`);
-                // optionally remove them from user_interacted list here if desired during broadcast failures
-                // await kv.delete(`${userInteractedPrefix}${userId}`);
             } else {
                 failureCount++;
                 console.error(`Broadcast: Failed to send message to user ${userId}:`, error.message);
